@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Matriks</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }body {
+  background: linear-gradient(135deg, #1e1e2f, #2c3e50);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  color: white;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 40px;
+}
+
+h4{
+  text-align: center;
+  margin-bottom: 50px;
+  font-size: 50px;
+}
+.controls {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+select, button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+select {
+  background: white;
+}
+
+button {
+  background: #00b894;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #00d2a8;
+  transform: translateY(-2px);
+}
+
+.matrices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.matrix-box {
+  background: rgba(255,255,255,0.06);
+  padding: 20px;
+  border-radius: 15px;
+}
+
+.matrix-box h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.matrix {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+}
+
+.matrix input {
+  width: 60px;
+  height: 45px;
+  text-align: center;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+
+.result {
+  background: rgba(255,255,255,0.08);
+  padding: 25px;
+  border-radius: 15px;
+}
+
+.result h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+#resultMatrix {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+}
+
+.result-cell {
+  width: 70px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  color: black;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+@media(max-width: 768px){
+  h1 {
+    font-size: 28px;
+  }
+
+  .matrix input,
+  .result-cell {
+    width: 50px;
+    height: 40px;
+  }
+}
+
+  </style>
+</head>
+<body>  <div class="container">
+    <h1>Kalkulator Matriks</h1><div class="controls">
+    <h2>  Made by Moerezky </h2>
+  <select id="rows">
+    <option value="2">2 Baris</option>
+    <option value="3">3 Baris</option>
+  </select>
+
+  <select id="cols">
+    <option value="2">2 Kolom</option>
+    <option value="3">3 Kolom</option>
+  </select>
+
+  <select id="operation">
+    <option value="add">Penjumlahan</option>
+    <option value="subtract">Pengurangan</option>
+    <option value="multiply">Perkalian</option>
+    <option value="transpose">Transpose A</option>
+  </select>
+
+  <button onclick="generateMatrices()">Generate</button>
+  <button onclick="calculate()">Hitung</button>
+</div>
+
+<div class="matrices">
+  <div class="matrix-box">
+    <h2>Matriks A</h2>
+    <div id="matrixA" class="matrix"></div>
+  </div>
+
+  <div class="matrix-box">
+    <h2>Matriks B</h2>
+    <div id="matrixB" class="matrix"></div>
+  </div>
+</div>
+
+<div class="result">
+  <h2>Hasil</h2>
+  <div id="resultMatrix"></div>
+</div>
+
+  </div>  <script>
+    function createMatrix(containerId, rows, cols) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      container.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+
+      for (let i = 0; i < rows * cols; i++) {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.value = 0;
+        container.appendChild(input);
+      }
+    }
+
+    function generateMatrices() {
+      const rows = parseInt(document.getElementById('rows').value);
+      const cols = parseInt(document.getElementById('cols').value);
+
+      createMatrix('matrixA', rows, cols);
+      createMatrix('matrixB', rows, cols);
+    }
+
+    function getMatrix(containerId, rows, cols) {
+      const inputs = document.querySelectorAll(`#${containerId} input`);
+      let matrix = [];
+      let index = 0;
+
+      for (let i = 0; i < rows; i++) {
+        let row = [];
+        for (let j = 0; j < cols; j++) {
+          row.push(parseFloat(inputs[index].value));
+          index++;
+        }
+        matrix.push(row);
+      }
+
+      return matrix;
+    }
+
+    function displayResult(matrix) {
+      const resultContainer = document.getElementById('resultMatrix');
+      resultContainer.innerHTML = '';
+
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+
+      resultContainer.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          const cell = document.createElement('div');
+          cell.className = 'result-cell';
+          cell.textContent = matrix[i][j];
+          resultContainer.appendChild(cell);
+        }
+      }
+    }
+
+    function calculate() {
+      const rows = parseInt(document.getElementById('rows').value);
+      const cols = parseInt(document.getElementById('cols').value);
+      const operation = document.getElementById('operation').value;
+
+      const A = getMatrix('matrixA', rows, cols);
+      const B = getMatrix('matrixB', rows, cols);
+
+      let result = [];
+
+      if (operation === 'add') {
+        for (let i = 0; i < rows; i++) {
+          result[i] = [];
+          for (let j = 0; j < cols; j++) {
+            result[i][j] = A[i][j] + B[i][j];
+          }
+        }
+      }
+
+      else if (operation === 'subtract') {
+        for (let i = 0; i < rows; i++) {
+          result[i] = [];
+          for (let j = 0; j < cols; j++) {
+            result[i][j] = A[i][j] - B[i][j];
+          }
+        }
+      }
+
+      else if (operation === 'multiply') {
+        result = [];
+
+        for (let i = 0; i < rows; i++) {
+          result[i] = [];
+          for (let j = 0; j < cols; j++) {
+            let sum = 0;
+            for (let k = 0; k < cols; k++) {
+              sum += A[i][k] * B[k][j];
+            }
+            result[i][j] = sum;
+          }
+        }
+      }
+
+      else if (operation === 'transpose') {
+        result = [];
+
+        for (let i = 0; i < cols; i++) {
+          result[i] = [];
+          for (let j = 0; j < rows; j++) {
+            result[i][j] = A[j][i];
+          }
+        }
+      }
+
+      displayResult(result);
+    }
+
+    generateMatrices();
+  </script></body>
+</html>
